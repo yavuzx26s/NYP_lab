@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NYP_lab_1.hafta")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0b6923bdfcff2a22b5a08e363ae58fc9b091f373")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0a1ef770d42c37b4e09cda00534f05300e1c3ebe")]
 [assembly: System.Reflection.AssemblyProductAttribute("NYP_lab_1.hafta")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NYP_lab_1.hafta")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
