@@ -38,3 +38,47 @@ Dependency Injection uygulamak için `IBildirimServisi` dışarıdan `CihazYonet
 * Liskov Substitution Principle : `Cihaz` temel sınıfından türeyen `Lamba`, `Klima` ve `GuvenlikSistemi` nesneleri, programın akışını bozmadan `List<Cihaz>` içerisinde kullanılabilir.
 * Interface Segregation Principle : Cihazların ihtiyaç duymadığı metotları uygulamasını önlemek amacıyla arayüzler ayrıştırılmıştır. Yalnızca ayarlanabilir cihazlar (`Lamba` ve `Klima`) `IAyarlanabilir` arayüzünü uygularken, `GuvenlikSistemi` bu arayüzü almaya zorlanmamıştır.
 * Dependency Inversion Principle : Üst seviye iş mantığı sınıfı olan `CihazYoneticisi`, alt seviye somut `KonsolBildirimServisi` sınıfına değil, soyut `IBildirimServisi` arayüzüne bağımlı hale getirilmiştir.
+
+## 4. Hafta: Otomasyon Senaryoları ve Dosya Kayıt Sistemi
+
+### 1. Otomasyon Senaryoları (`ISenaryo`)
+* Tek tek cihaz kontrolü yerine toplu durum değişiklikleri yapabilmek için `ISenaryo` arayüzü oluşturuldu.
+* **Evden Çıkış Senaryosu (`EvdenCikisSenaryosu`):** Çalıştırıldığında açık olan tüm lambaları ve klimaları kapatır, kapalı olan güvenlik sistemini aktif hale getirir.
+* **Gece Senaryosu (`GeceSenaryosu`):** Lambaları kapatır, klimayı açarak hedef sıcaklığını 22 °C'ye ayarlar ve güvenlik sistemini aktif tutar.
+* `CihazYoneticisi` ve `Program` sınıfları senaryoları somut sınıf tiplerine bağımlı olmadan doğrudan `ISenaryo` arayüzü üzerinden çalıştırır.
+
+### 2. İşlem Geçmişi ve Dosya Kaydı (`DosyaKayitServisi`)
+* Dosya okuma/yazma sorumluluğunu cihaz sınıflarından ayırmak için `IKayitServisi` arayüzü ve bunu uygulayan `DosyaKayitServisi` oluşturuldu.
+* Cihaz ekleme, açma, kapatma, ayarlama ve senaryo çalıştırma işlemleri tarih-saat damgasıyla `islem_gecmisi.txt` dosyasının sonuna eklenir (`Append`). Program yeniden başlatıldığında önceki kayıtlar korunur ve dosya henüz oluşmamışsa program hata vermeden kullanıcıyı bilgilendirir.
+
+
+## Projenin Amacı
+Nesne Yönelimli Programlama (OOP) ve SOLID prensipleri kullanılarak geliştirilen bu konsol uygulaması; ev içerisindeki akıllı cihazların merkezi olarak yönetilmesini, bildirim mekanizmalarının soyutlanmasını, otomasyon senaryolarının çalıştırılmasını ve yapılan kritik işlemlerin kalıcı olarak dosyaya kaydedilmesini amaçlar.
+
+## Temel Özellikler
+* **Cihaz Yönetimi:** Lamba, Klima ve Güvenlik Sistemi ekleme, listeleme, açma ve kapatma.
+* **Cihaz Ayarları ve Doğrulama:** Açık durumdaki lambalar için parlaklık (1–100) ve klimalar için hedef sıcaklık (16–30 °C) ayarı; sınır dışı veya kapalı cihaz müdahalelerinde mevcut durumun korunması.
+* **Bildirim Sistemi:** Yapılan işlemlerin arayüz tabanlı servis (`KonsolBildirimServisi`) üzerinden anlık bildirilmesi.
+* **Otomasyon Senaryoları:** Tek komutla birden fazla cihazı kontrol eden `Evden Çıkış` ve `Gece` senaryoları.
+* **Kalıcı İşlem Geçmişi:** Gerçekleştirilen tüm kritik işlemlerin `islem_gecmisi.txt` dosyasına kaydedilmesi ve menü üzerinden görüntülenmesi.
+
+## Kullanılan OOP Kavramları
+* **Abstraction:** Ortak cihaz özelliklerini ve temel davranışları barındıran `abstract class Cihaz` yapısı ile `IBildirimServisi`, `IKayitServisi`, `IAyarlanabilir` ve `ISenaryo` arayüzleri.
+* **Inheritance:** `Lamba`, `Klima` ve `GuvenlikSistemi` sınıflarının `Cihaz` temel sınıfından türetilmesi.
+* **Encapsulation:** `Parlaklik` ve `HedefSicaklik` özelliklerinin geçersiz değer atamalarına karşı `get/set` bloklarıyla korunması; `_cihazlar` ve servis referanslarının `private readonly` ile güvenceye alınması.
+* **Polymorphism:** `BilgileriGoster()` metodunun alt sınıflarda `override` edilmesi; farklı cihazların `List<Cihaz>` altında, farklı senaryoların ise `ISenaryo` arayüzü üzerinden tek tip yönetilmesi.
+
+## Kullanılan SOLID Prensipleri
+* **Single Responsibility ):** `Program` menü etkileşiminden, `CihazYoneticisi` iş kurallarından, cihaz sınıfları kendi durumlarından, `KonsolBildirimServisi` bildirimlerden ve `DosyaKayitServisi` dosya işlemlerinden sorumludur.
+* **Open/Closed :** Yeni bir bildirim kanalı veya yeni bir otomasyon senaryosu eklendiğinde mevcut yönetici sınıflarında değişiklik yapılmadan sisteme entegre edilebilir.
+* **Liskov Substitution :** `Cihaz` sınıfından türeyen tüm alt sınıflar, temel sınıfın beklentilerini bozmadan birbirlerinin yerine kullanılabilir.
+* **Interface Segregation :** Ayarlanabilir olmayan `GuvenlikSistemi` sınıfı `IAyarlanabilir` arayüzünü uygulamaya zorlanmamış, arayüzler yeteneklere göre ayrıştırılmıştır.
+* **Dependency Inversion :** `CihazYoneticisi` somut servis sınıflarına değil, constructor üzerinden enjekte edilen `IBildirimServisi` ve `IKayitServisi` soyutlamalarına bağımlıdır.
+
+## Nasıl Çalıştırılır?
+1. Bilgisayarınızda **.NET SDK** kurulu olduğundan emin olun.
+2. Proje klasöründe terminali açın ve projeyi derleyip çalıştırın:
+   ```bash
+   dotnet run
+
+
